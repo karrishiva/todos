@@ -1,48 +1,81 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import TodoForm from "./components/TodoForm";
 import TodoList from "./components/TodoList";
 import "./App.css";
 
+import {
+  createTodo,
+  getTodos,
+  updateTodo as updateTodoApi,
+  deleteTodo as deleteTodoApi,
+} from "./services/todoApi";
+
 function App() {
   const [todos, setTodos] = useState([]);
 
-  const addTodo = (title) => {
-    const newTodo = {
-      id: Date.now(),
-      title,
-      completed: false,
-    };
+  const getTodoList = useCallback(async () => {
+    try {
+      const response = await getTodos();
+      setTodos(response.data);
+    } catch (err) {
+      console.error(err);
+    }
+  }, []);
 
-    setTodos([newTodo, ...todos]);
+  useEffect(() => {
+    getTodoList();
+  }, [getTodoList]);
+
+  const addTodo = async (title) => {
+    try {
+      await createTodo({ title });
+      getTodoList();
+    } catch (err) {
+      console.error(err);
+    }
   };
 
-  const deleteTodo = (id) => {
-    setTodos(
-      todos.filter((todo) => todo.id !== id)
-    );
+  const deleteTodo = async (id) => {
+    try {
+      await deleteTodoApi(id);
+      getTodoList();
+    } catch (err) {
+      console.error(err);
+    }
   };
 
-  const toggleComplete = (id) => {
-    setTodos(
-      todos.map((todo) =>
-        todo.id === id
-          ? {
-            ...todo,
-            completed: !todo.completed,
-          }
-          : todo
-      )
-    );
+  const toggleComplete = async (id) => {
+    try {
+      const currentTodo = todos.find(
+        (todo) => todo.id === id
+      );
+
+      await updateTodoApi(id, {
+        title: currentTodo.title,
+        completed: !currentTodo.completed,
+      });
+
+      getTodoList();
+    } catch (err) {
+      console.error(err);
+    }
   };
 
-  const updateTodo = (id, title) => {
-    setTodos(
-      todos.map((todo) =>
-        todo.id === id
-          ? { ...todo, title }
-          : todo
-      )
-    );
+  const updateTodo = async (id, title) => {
+    try {
+      const currentTodo = todos.find(
+        (todo) => todo.id === id
+      );
+
+      await updateTodoApi(id, {
+        title,
+        completed: currentTodo.completed,
+      });
+
+      getTodoList();
+    } catch (err) {
+      console.error(err);
+    }
   };
 
   return (

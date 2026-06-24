@@ -6,7 +6,7 @@ const TodoList = ({
     toggleComplete,
     updateTodo,
 }) => {
-    if (todos.length === 0) {
+    if (todos?.length === 0) {
         return (
             <div className="empty-state">
                 No Todos Found
@@ -16,7 +16,7 @@ const TodoList = ({
 
     return (
         <>
-            {todos.map((todo) => (
+            {todos?.map((todo) => (
                 <TodoItem
                     key={todo.id}
                     todo={todo}
